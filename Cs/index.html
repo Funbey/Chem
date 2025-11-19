@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cesium Global Impact Dashboard</title>
+    <style>
+    :root{
+      --navy: #1C2B3A;
+      --magenta: #DA70D6; 
+      --gold: #FFD700;
+      --light-grey: #e0e0e0;
+      --dark-text: #ffffff;
+      --font-mono: 'Space Mono', monospace;
+      --font-sans: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      --bg:#081425;
+      --card-grad-start:#0f1724;
+      --card-grad-end:#2b3e66;
+      --accent:#38bdf8;
+      --accent-2:#7c3aed;
+      --gold:#ffd54a;
+      --muted:#cbd5e1;
+      --glass: rgba(255,255,255,0.06);
+      --glass-2: rgba(255,255,255,0.04);
+    }
+
+    body {
+        font-family: var(--font-sans);
+        background-color: var(--navy);
+        color: var(--dark-text);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        margin: 0;
+        padding: 20px;
+        overflow: hidden;
+    }
+
+    .dashboard-container {
+        width: 90%;
+        max-width: 1000px;
+        aspect-ratio: 16/9; /* Format widescreen untuk dashboard */
+        background-color: rgba(255, 255, 255, 0.05);
+        border: 3px solid var(--magenta);
+        border-radius: 15px;
+        box-shadow: 0 0 50px rgba(218, 112, 214, 0.5);
+        padding: 40px;
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 30px;
+        position: relative;
+    }
+
+    /* Latar Belakang Peta Dunia Wireframe */
+    .global-map-bg {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0.1;
+        background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 500"><path fill="none" stroke="%23DA70D6" stroke-width="1" d="M100 250c0-100 100-150 200-150s200 50 200 150s-100 150-200 150s-200-50-200-150zM500 250c0-100 100-150 200-150s200 50 200 150s-100 150-200 150s-200-50-200-150zM50 250h900"/></svg>');
+        background-size: cover;
+        pointer-events: none;
+    }
+
+    /* Kolom Kiri - Visual dan Simbol Sentral */
+    .main-visual-area {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        align-items: center;
+        text-align: center;
+        z-index: 1;
+    }
+
+    .symbol-block {
+        padding: 20px;
+        border: 2px solid var(--gold);
+        border-radius: 10px;
+        background-color: rgba(0, 0, 0, 0.3);
+        box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+    }
+
+    .symbol-cs {
+        font-family: var(--font-mono);
+        font-size: 180px;
+        font-weight: 900;
+        color: var(--gold);
+        line-height: 1;
+        text-shadow: 0 0 10px var(--gold);
+    }
+
+    .sub-data{
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      margin-top:10px;
+      font-family: var(--font-mono);
+      font-size:14px;
+      color:var(--muted);
+      background: linear-gradient(90deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      padding:6px 10px;
+      border-radius:10px;
+      border: 1px solid rgba(255,255,255,0.03);
+      box-shadow: 0 6px 18px rgba(2,6,23,0.12);
+    }
+    .sub-data .label { color: rgba(255,255,255,0.7); font-weight:600; margin-right:6px; text-transform:uppercase; font-size:11px; letter-spacing:1px; }
+    .sub-data .value { color: var(--gold); font-weight:800; font-size:15px; }
+    .sub-data .divider { color: rgba(255,255,255,0.14); margin:0 4px; }
+
+    .global-tag {
+        font-size: 32px;
+        font-weight: 700;
+        color: var(--gold);
+        letter-spacing: 5px;
+        text-shadow: 0 0 5px var(--magenta);
+        margin-bottom: 20px;
+    }
+
+    /* Kolom Kanan - Data Panel */
+    .data-panel-area {
+        background-color: rgba(0, 0, 0, 0.2);
+        padding: 20px;
+        border-left: 2px solid var(--magenta);
+        border-radius: 0 10px 10px 0;
+        overflow: auto;
+        z-index: 1;
+    }
+
+    .data-panel-area h3 {
+        color: var(--magenta);
+        border-bottom: 1px solid var(--gold);
+        padding-bottom: 10px;
+        margin-top: 0;
+        font-size: 20px;
+    }
+
+    .metric-item {
+        margin-bottom: 15px;
+        border-left: 5px solid var(--gold);
+        padding-left: 10px;
+    }
+
+    .metric-label {
+        font-size: 14px;
+        color: var(--light-grey);
+        font-weight: 300;
+    }
+
+    .metric-value {
+        font-size: 18px;
+        font-weight: 700;
+        color: white;
+        font-family: var(--font-mono);
+    }
+
+    /* Highlight / "nyalakan" styling untuk key-facts */
+    .key-facts { margin-top:18px; }
+    .key-facts h3 { margin-bottom:12px; color:var(--magenta); }
+    .key-facts .fact {
+      display:flex;
+      gap:12px;
+      align-items:flex-start;
+      background: linear-gradient(90deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      padding:10px 12px;
+      border-radius:10px;
+      border: 1px solid rgba(255,215,0,0.06);
+      margin-bottom:10px;
+      box-shadow: 0 8px 20px rgba(2,6,23,0.06);
+    }
+    .key-facts .fact-label{
+      min-width:160px;
+      font-weight:800;
+      color:var(--gold);
+      font-size:14px;
+    }
+    .key-facts .fact-desc{
+      color:var(--light-grey);
+      font-size:14px;
+      line-height:1.45;
+    }
+    /* subtle accent dot */
+    .key-facts .fact-label::after{
+      content: "";
+      display:inline-block;
+      width:8px;height:8px;border-radius:50%;
+      margin-left:8px;
+      background: linear-gradient(90deg,var(--accent),var(--accent-2));
+      box-shadow: 0 6px 18px rgba(79,70,229,0.12);
+      vertical-align:middle;
+    }
+    @media (max-width:600px){ .key-facts .fact{flex-direction:column;} .key-facts .fact-label{min-width:auto;} }
+
+    /* Gaya untuk gambar logam Cs */
+    .metal-frame {
+      margin-top: 18px;
+      border-radius: 12px;
+      overflow: hidden;
+      width: 220px;
+      height: 140px;
+      display:inline-block;
+      border: 1px solid rgba(255,255,255,0.06);
+      box-shadow: 0 12px 30px rgba(2,6,23,0.45);
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.08));
+      transition: transform .24s ease, box-shadow .24s ease;
+    }
+    .metal-frame:hover { transform: translateY(-6px) scale(1.02); box-shadow: 0 28px 70px rgba(2,6,23,0.7); }
+    .metal-img {
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      display:block;
+      filter: contrast(1.02) saturate(0.9);
+      transform-origin:center;
+      animation: metalFloat 6s ease-in-out infinite;
+    }
+    @keyframes metalFloat { 0%{ transform:translateY(0)}50%{transform:translateY(-6px)}100%{transform:translateY(0)} }
+    </style>
+</head>
+<body>
+
+    <div class="dashboard-container">
+        <div class="global-map-bg"></div>
+
+        <div class="main-visual-area">
+            <h1 class="global-tag">GLOBAL TIME STANDARD</h1>
+            
+            <div class="symbol-block">
+                <div class="symbol-cs">Cs</div>
+                <div class="sub-data" aria-hidden="false">
+                    <span><span class="label">Nomor atom</span> <span class="value">55</span></span>
+                    <span class="divider">|</span>
+                    <span><span class="label">Massa</span> <span class="value">132.91</span></span>
+                </div>
+            </div>
+
+            <h2 style="color: var(--light-grey); font-size: 28px;">
+                ULTRA-LOW IONIZATION ENERGY
+            </h2>
+
+            <!-- Gambar logam Cesium (dari Wikimedia) -->
+            <div class="metal-frame" aria-hidden="false" title="Logam Cesium (Cs)">
+              <img
+                src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3d/Cesium.jpg/1024px-Cesium.jpg"
+                class="metal-img"
+                alt="Logam Cesium (Cs)"
+                loading="lazy"
+                decoding="async"
+                style="width:100%;height:100%;object-fit:cover;"
+                onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22220%22 height=%22140%22><rect width=%22100%25%22 height=%22100%25%22 fill=%22%23081425%22/><text x=%2250%25%22 y=%2250%25%22 font-size=%2210%22 fill=%22%23ffd54a%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22>Gambar tidak tersedia</text></svg>';">
+            </div>
+        </div>
+
+        <div class="data-panel-area">
+            <h3>:: TECHNICAL METRICS ::</h3>
+
+            <div class="metric-item">
+                <div class="metric-label">KONFIGURASI ELEKTRON</div>
+                <div class="metric-value">[Xe] 6s¹</div>
+            </div>
+
+            <div class="metric-item">
+                <div class="metric-label">GOLONGAN / PERIODE</div>
+                <div class="metric-value">IA / 6</div>
+            </div>
+            
+            <div class="metric-item">
+                <div class="metric-label">KEELEKTRONEGATIFAN (Pauling)</div>
+                <div class="metric-value" style="color: var(--gold);">0.79 (Terendah)</div>
+            </div>
+
+            <div class="metric-item">
+                <div class="metric-label">JARI-JARI ATOM</div>
+                <div class="metric-value">Sangat Besar</div>
+            </div>
+            
+            <div class="key-facts">
+                <h3>:: GLOBAL APPLICATIONS ::</h3>
+                <div class="fact">
+                    <div class="fact-label">Standardisasi Waktu:</div>
+                    <div class="fact-desc">Cesium‑133 mendefinisikan standar detik internasional — prinsip jam atom untuk pengukuran waktu presisi tinggi.</div>
+                </div>
+                <div class="fact">
+                    <div class="fact-label">Sel Fotolistrik:</div>
+                    <div class="fact-desc">Cesium digunakan pada detektor foton karena kemudahan pelepasan elektron saat disinari, meningkatkan sensitivitas sensor optik.</div>
+                </div>
+                <div class="fact">
+                    <div class="fact-label">Energi Tinggi:</div>
+                    <div class="fact-desc">Beberapa aplikasi industri dan formulasi khusus memanfaatkan sifat berat/densitas Cs pada kondisi teknik tertentu.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

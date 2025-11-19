@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rhenium Global Impact Dashboard - FINAL</title>
+    <style>
+        /* Definisi Skema Warna dan Gaya Dasar */
+        :root {
+            --navy: #1C2B3A;
+            --magenta: #DA70D6; 
+            --gold: #FFD700;
+            --highlight-purple: #8A2BE2;
+            --light-grey: #e0e0e0;
+            --dark-text: #ffffff;
+            --font-mono: 'Space Mono', monospace;
+            --font-sans: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            --box-bg: rgba(255, 255, 255, 0.08);
+            --border-color-1: var(--highlight-purple);
+            --border-color-2: var(--magenta);
+            --border-color-3: var(--gold);
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--navy);
+            color: var(--dark-text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .dashboard-container {
+            width: 90%;
+            max-width: 1000px;
+            min-height: 600px; 
+            max-height: 85vh;
+            background-color: rgba(255, 255, 255, 0.05);
+            border: 3px solid var(--border-color-1); 
+            border-radius: 15px;
+            box-shadow: 0 0 50px rgba(138, 43, 226, 0.5);
+            padding: 40px;
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+            position: relative;
+        }
+
+        .global-map-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.1;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 500"><path fill="none" stroke="%238A2BE2" stroke-width="1" d="M100 250c0-100 100-150 200-150s200 50 200 150s-100 150-200 150s-200-50-200-150zM500 250c0-100 100-150 200-150s200 50 200 150s-100 150-200 150s-200-50-200-150zM50 250h900"/></svg>');
+            background-size: cover;
+            pointer-events: none;
+        }
+
+        .main-visual-area {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            text-align: center;
+            z-index: 1;
+        }
+
+        .symbol-block {
+            padding: 20px;
+            border: 2px solid var(--highlight-purple);
+            border-radius: 10px;
+            background-color: rgba(0, 0, 0, 0.3);
+            box-shadow: 0 0 20px rgba(138, 43, 226, 0.5);
+            margin-bottom: 20px;
+        }
+
+        .symbol-la {
+            font-family: var(--font-mono);
+            font-size: 180px;
+            font-weight: 900;
+            color: var(--highlight-purple);
+            line-height: 1;
+            text-shadow: 0 0 10px var(--highlight-purple);
+        }
+        
+        .sub-data {
+            font-family: var(--font-mono);
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--magenta);
+            margin-top: 10px;
+        }
+
+        .global-tag {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--gold);
+            letter-spacing: 5px;
+            text-shadow: 0 0 5px var(--magenta);
+            margin-bottom: 20px;
+        }
+
+        .metal-image-container {
+            width: 80%;
+            max-width: 300px;
+            height: auto;
+            border: 3px solid var(--gold);
+            border-radius: 10px;
+            overflow: hidden; 
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
+            margin-bottom: 20px;
+            background-color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .metal-image-container img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .data-panel-area {
+            background-color: rgba(0, 0, 0, 0.2);
+            padding: 20px;
+            border-left: 2px solid var(--border-color-2);
+            border-radius: 0 10px 10px 0;
+            overflow-y: visible;
+            z-index: 1;
+        }
+
+        .data-box {
+            background-color: var(--box-bg);
+            border: 1px solid var(--border-color-1);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 25px; 
+            box-shadow: 0 0 10px rgba(138, 43, 226, 0.3);
+        }
+
+        .data-box h3 {
+            color: var(--magenta);
+            border-bottom: 1px solid var(--border-color-3);
+            padding-bottom: 10px;
+            margin-top: 0;
+            margin-bottom: 15px; 
+            font-size: 20px;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        .metric-item {
+            margin-bottom: 15px;
+            border-left: 5px solid var(--border-color-1);
+            padding-left: 10px;
+        }
+
+        .metric-label {
+            font-size: 14px;
+            color: var(--light-grey);
+            font-weight: 400;
+            letter-spacing: 0.5px;
+        }
+
+        .metric-value {
+            font-size: 18px;
+            font-weight: 600;
+            color: white;
+            font-family: var(--font-mono);
+            margin-top: 3px;
+        }
+
+        .key-facts ul {
+            list-style-type: none;
+            padding-left: 0;
+            margin-top: 10px;
+            height: 150px; 
+            overflow-y: auto; 
+            padding-right: 10px;
+        }
+        
+        .key-facts ul::-webkit-scrollbar {
+            width: 5px;
+        }
+        .key-facts ul::-webkit-scrollbar-thumb {
+            background: var(--gold);
+            border-radius: 10px;
+        }
+
+        .key-facts li {
+            font-size: 14px;
+            line-height: 1.6;
+            color: var(--light-grey);
+            padding-left: 15px; 
+            position: relative;
+            margin-bottom: 5px;
+        }
+
+        .key-facts li::before {
+            content: "•";
+            color: var(--border-color-3);
+            font-weight: bold;
+            display: inline-block;
+            width: 1em;
+            margin-left: -1em;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-container {
+                grid-template-columns: 1fr;
+                padding: 20px;
+            }
+            
+            .symbol-la {
+                font-size: 120px;
+            }
+            
+            .global-tag {
+                font-size: 24px;
+            }
+            
+            .data-panel-area {
+                border-left: none;
+                border-top: 2px solid var(--border-color-2);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="dashboard-container">
+        <div class="global-map-bg"></div>
+
+        <div class="main-visual-area">
+            <h1 class="global-tag">ELEMENTS OF MODERN TECHNOLOGY</h1>
+            
+            <div class="symbol-block">
+                <div class="symbol-la">Re</div>
+                <div class="sub-data">
+                    No. ATOM: 75 | KATEGORI: LOGAM TRANSISI | 
+                    No. MASSA: 186.207 g/mol
+                </div>
+            </div>
+
+            <h2 style="color: var(--light-grey); font-size: 28px; font-weight: 600;">
+                THE TRANSITION METAL SERIES (d-block)
+            </h2>
+                
+            <div class="metal-image-container">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/Rhenium_single_crystal_bar_and_1cm3_cube.jpg/1280px-Rhenium_single_crystal_bar_and_1cm3_cube.jpg">
+            </div>
+            <p style="color: var(--light-grey); font-size: 12px; margin-top: -10px;">
+                * Gambar: Sampel Kristal Logam Rhenium Murni
+            </p>
+        </div>
+
+
+        <div class="data-panel-area">
+            
+            <div class="data-box">
+                <h3>:: SIFAT KEPERIODIKAN RHENIUM ::</h3>
+
+                <div class="metric-item">
+                    <div class="metric-label">KONFIGURASI ELEKTRON</div>
+                    <div class="metric-value">[Xe] 4f¹⁴ 5d⁵ 6s²</div>
+                </div>
+
+                <div class="metric-item">
+                    <div class="metric-label">JARI-JARI ATOM</div>
+                    <div class="metric-value">137 pm (Sedang)</div>
+                </div>
+
+                <div class="metric-item">
+                    <div class="metric-label">ENERGI IONISASI (ke-1)</div>
+                    <div class="metric-value">786 kJ/mol (Tinggi)</div>
+                </div>
+                
+                <div class="metric-item">
+                    <div class="metric-label">KEELEKTRONEGATIFAN (Pauling)</div>
+                    <div class="metric-value">1.9 (Sedang-Tinggi)</div>
+                </div>
+
+                <div class="metric-item">
+                    <div class="metric-label">TITIK LEBUR</div>
+                    <div class="metric-value">3186°C (Tertinggi ke-2 dari Semua Unsur)</div>
+                </div>
+                
+                <div class="metric-item">
+                    <div class="metric-label">SIFAT LOGAM/NONLOGAM</div>
+                    <div class="metric-value">Logam Transisi (Sangat Tahan Panas dan Oksidasi)</div>
+                </div>
+            </div>
+
+            <div class="data-box key-facts">
+                <h3>:: APLIKASI KUNCI RHENIUM (Re) ::</h3>
+                <ul>
+                    <li><strong>Superaloi Mesin Jet:</strong> Rhenium (hingga 6% berat) ditambahkan ke superaloi berbasis nikel untuk meningkatkan kekuatan dan ketahanan suhu tinggi pada bilah turbin mesin jet.</li>
+                    <li><strong>Katalis Petroleum:</strong> Katalis Rhenium-Platinum digunakan secara luas dalam industri penyulingan minyak (refinery) untuk memproduksi bensin beroktan tinggi yang bebas timbal (leaded).</li>
+                    <li><strong>Filamen dan Kontak Listrik:</strong> Digunakan dalam filamen spektrometer massa dan kontak listrik karena ketahanan aus, korosi, dan ketahanannya terhadap busur listrik.</li>
+                    <li><strong>Termokopel:</strong> Paduan Rhenium-Tungsten (W-Re) digunakan untuk membuat termokopel yang dapat mengukur suhu hingga $2200^\circ C$ di lingkungan yang sangat panas.</li>
+                    <li><strong>Perhiasan dan Paduan Keras:</strong> Kadang-kadang digunakan sebagai bahan paduan dalam perhiasan dan paduan untuk melindungi permukaan dari keausan dan abrasi.</li>
+                    <li><strong>Sifat Kimia:</strong> Rhenium adalah salah satu unsur langka yang tidak memiliki isotop stabil, menjadikannya elemen yang unik secara isotop.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

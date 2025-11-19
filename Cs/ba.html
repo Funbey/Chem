@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Barium Global Impact Dashboard - Revisi</title>
+    <style>
+        /* Definisi Skema Warna dan Gaya Dasar */
+        :root {
+            --navy: #1C2B3A;
+            --magenta: #DA70D6; 
+            --gold: #FFD700;
+            --highlight-green: #00FF00; /* Warna nyala Barium */
+            --light-grey: #e0e0e0;
+            --dark-text: #ffffff;
+            --font-mono: 'Space Mono', monospace;
+            --font-sans: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--navy);
+            color: var(--dark-text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        .dashboard-container {
+            width: 90%;
+            max-width: 1000px;
+            aspect-ratio: 16/9; /* Format widescreen untuk dashboard */
+            background-color: rgba(255, 255, 255, 0.05);
+            border: 3px solid var(--highlight-green); 
+            border-radius: 15px;
+            box-shadow: 0 0 50px rgba(0, 255, 0, 0.5);
+            padding: 40px;
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+            position: relative;
+        }
+
+        /* Latar Belakang Peta Dunia Wireframe */
+        .global-map-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.1;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 500"><path fill="none" stroke="%2300FF00" stroke-width="1" d="M100 250c0-100 100-150 200-150s200 50 200 150s-100 150-200 150s-200-50-200-150zM500 250c0-100 100-150 200-150s200 50 200 150s-100 150-200 150s-200-50-200-150zM50 250h900"/></svg>');
+            background-size: cover;
+            pointer-events: none;
+        }
+
+        /* Kolom Kiri: Visual Sentral */
+        .main-visual-area {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            text-align: center;
+            z-index: 1;
+        }
+
+        .symbol-block {
+            padding: 20px;
+            border: 2px solid var(--highlight-green);
+            border-radius: 10px;
+            background-color: rgba(0, 0, 0, 0.3);
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.5);
+        }
+
+        .symbol-ba {
+            font-family: var(--font-mono);
+            font-size: 180px;
+            font-weight: 900;
+            color: var(--highlight-green);
+            line-height: 1;
+            text-shadow: 0 0 10px var(--highlight-green);
+        }
+
+        .sub-data {
+            font-family: var(--font-mono);
+            font-size: 24px;
+            color: var(--magenta);
+            margin-top: 10px;
+        }
+
+        .global-tag {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--gold);
+            letter-spacing: 5px;
+            text-shadow: 0 0 5px var(--magenta);
+            margin-bottom: 20px;
+        }
+
+        /* Kolom Kanan: Data Panel */
+        .data-panel-area {
+            background-color: rgba(0, 0, 0, 0.2);
+            padding: 20px;
+            border-left: 2px solid var(--magenta);
+            border-radius: 0 10px 10px 0;
+            overflow: auto;
+            z-index: 1;
+        }
+
+        .data-panel-area h3 {
+            color: var(--magenta);
+            border-bottom: 1px solid var(--gold);
+            padding-bottom: 10px;
+            margin-top: 0;
+            font-size: 20px;
+        }
+
+        .metric-item {
+            margin-bottom: 15px;
+            border-left: 5px solid var(--highlight-green);
+            padding-left: 10px;
+        }
+
+        .metric-label {
+            font-size: 14px;
+            color: var(--light-grey);
+            font-weight: 300;
+        }
+
+        .metric-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: white;
+            font-family: var(--font-mono);
+        }
+
+        .key-facts {
+            margin-top: 25px;
+            padding-top: 15px;
+            border-top: 1px dashed var(--magenta);
+        }
+        
+        .key-facts p {
+            font-size: 14px;
+            line-height: 1.5;
+            color: var(--light-grey);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="dashboard-container">
+        <div class="global-map-bg"></div>
+
+        <div class="main-visual-area">
+            <h1 class="global-tag">DIAGNOSTIC & PYROTECHNIC AGENT</h1>
+            
+            <div class="symbol-block">
+                <div class="symbol-ba">Ba</div>
+                <div class="sub-data">
+                    NOMOR ATOM: **56** | MASSA: **137.33**
+                </div>
+            </div>
+
+            <h2 style="color: var(--light-grey); font-size: 28px;">
+                ALKALINE EARTH METAL
+            </h2>
+        </div>
+
+        <div class="data-panel-area">
+            <h3>:: METRIK PERIODIK ::</h3>
+
+            <div class="metric-item">
+                <div class="metric-label">KONFIGURASI ELEKTRON</div>
+                <div class="metric-value">[Xe] 6s²</div>
+            </div>
+
+            <div class="metric-item">
+                <div class="metric-label">JARI-JARI ATOM</div>
+                <div class="metric-value">215 pm (Besar)</div>
+            </div>
+            
+            <div class="metric-item">
+                <div class="metric-label">ENERGI IONISASI I</div>
+                <div class="metric-value">502.9 kJ/mol (Rendah)</div>
+            </div>
+            
+            <div class="metric-item">
+                <div class="metric-label">KEELEKTRONEGATIFAN (Pauling)</div>
+                <div class="metric-value">0.89</div>
+            </div>
+
+            <div class="metric-item">
+                <div class="metric-label">GOLONGAN / PERIODE</div>
+                <div class="metric-value">IIA / 6</div>
+            </div>
+            
+            <div class="key-facts">
+                <h3>:: APLIKASI GLOBAL ::</h3>
+                <p>— **Medis/Diagnostik:** Barium Sulfat digunakan sebagai agen kontras sinar-X di seluruh dunia (Barium Meal).</p>
+                <p>— **Pengeboran:** Barite (Barium Sulfat) digunakan sebagai agen pemberat dalam lumpur pengeboran minyak dan gas.</p>
+                <p>— **Pyrotechnics:** Klorida Barium memberikan warna **HIJAU CERAH** pada kembang api.</p>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
